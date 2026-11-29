@@ -1,0 +1,71 @@
+name: Build DutyIsland
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore DutyIsland.sln
+
+      - name: Build solution
+        run: dotnet build DutyIsland.sln -c Release --no-restore --nologo
+
+      - name: Publish plugin (CIPX)
+        # SDK 的 CreateCipx 目标在 Build 后自动产出 DutyIsland/cipx/DutyIsland.cipx。
+        run: dotnet publish DutyIsland/DutyIsland.csproj -c Release --no-restore -p:CreateCipx=true -o "${{ github.workspace }}/artifacts/DutyIsland" --nologo
+
+      - name: Inspect plugin dependencies
+        shell: pwsh
+        run: |
+          Write-Host "===== 插件目录内 dll 清单 ====="
+          Get-ChildItem "${{ github.workspace }}/artifacts/DutyIsland/*.dll" | Select-Object -ExpandProperty Name
+          Write-Host "===== 应被宿主提供、不应出现的库 ====="
+          $hostLibs = @("ClassIsland.Core", "ClassIsland.PluginSdk", "Avalonia", "FluentAvalonia", "CommunityToolkit.Mvvm")
+          $missing = @()
+          foreach ($lib in $hostLibs) {
+            $hit = Get-ChildItem "${{ github.workspace }}/artifacts/DutyIsland/$lib*.dll" -ErrorAction SilentlyContinue
+            if ($hit) {
+              Write-Host "!! 发现宿主库残留: $lib"
+              $missing += $lib
+            } else {
+              Write-Host "OK: 未包含 $lib"
+            }
+          }
+          if ($missing.Count -gt 0) {
+            throw "插件包中包含宿主库: $($missing -join ', ')"
+          }
+
+      - name: Copy CIPX to artifacts
+        shell: pwsh
+        run: |
+          $cipx = Get-ChildItem -Recurse -Filter "DutyIsland.cipx" -Path "${{ github.workspace }}/DutyIsland" | Select-Object -First 1
+          if (-not $cipx) {
+            Write-Error "未找到 SDK 生成的 DutyIsland.cipx"
+            exit 1
+          }
+          Copy-Item $cipx.FullName "${{ github.workspace }}/artifacts/DutyIsland.cipx" -Force
+          Write-Host "CIPX: $($cipx.FullName)"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dutyisland-plugin
+          path: "${{ github.workspace }}/artifacts/DutyIsland.cipx"
