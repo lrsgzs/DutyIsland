@@ -31,6 +31,11 @@ public partial class DutyWindowSettings : ObservableObject
     [ObservableProperty] private bool _allowDrag = true;
 
     /// <summary>
+    /// 窗口背景透明度。文字保持不透明，只影响背景卡片。
+    /// </summary>
+    [ObservableProperty] private double _windowOpacity = 0.85;
+
+    /// <summary>
     /// 是否显示任务名称。
     /// </summary>
     [ObservableProperty] private bool _showTaskName = true;

@@ -67,6 +67,23 @@
                     </fa:FASettingsExpanderItem.Footer>
                 </fa:FASettingsExpanderItem>
 
+                <fa:FASettingsExpanderItem Content="窗口透明度"
+                                           Description="只调整背景卡片透明度，文字保持不透明。">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Slider Width="180"
+                                    Minimum="0.2"
+                                    Maximum="1"
+                                    TickFrequency="0.05"
+                                    IsSnapToTickEnabled="True"
+                                    Value="{Binding Settings.WindowOpacity}" />
+                            <TextBlock Width="48"
+                                       VerticalAlignment="Center"
+                                       Text="{Binding Settings.WindowOpacity, StringFormat='{}{0:P0}'}" />
+                        </StackPanel>
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
                 <fa:FASettingsExpanderItem Content="点击穿透"
                                            Description="仅置底时可用。开启后窗口不接收鼠标和触摸，拖动开关会变灰且实际不可拖动。"
                                            IsVisible="{Binding Settings.Layer, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static enums:DutyWindowLayer.Bottom}}">
