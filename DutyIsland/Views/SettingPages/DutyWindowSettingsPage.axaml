@@ -1,0 +1,163 @@
+﻿<ci:SettingsPageBase x:Class="DutyIsland.Views.SettingPages.DutyWindowSettingsPage"
+                     xmlns="https://github.com/avaloniaui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                     xmlns:ci="http://classisland.tech/schemas/xaml/core"
+                     xmlns:fa="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+                     xmlns:icons="clr-namespace:ClassIsland.Core.Icons;assembly=ClassIsland.Core"
+                     xmlns:enums="clr-namespace:DutyIsland.Enums"
+                     xmlns:local="clr-namespace:DutyIsland.Views.SettingPages"
+                     xmlns:vm="clr-namespace:DutyIsland.ViewModels"
+                     x:DataType="local:DutyWindowSettingsPage"
+                     d:DataContext="{d:DesignInstance local:DutyWindowSettingsPage}"
+                     mc:Ignorable="d"
+                     x:CompileBindings="False"
+                     Loaded="DutyWindowSettingsPage_OnLoaded"
+                     Unloaded="DutyWindowSettingsPage_OnUnloaded">
+    <ScrollViewer>
+        <StackPanel Classes="settings-container" Spacing="8">
+            <fa:FAInfoBar IsOpen="True" IsVisible="True" Severity="Informational">
+                <fa:FAInfoBar.Message>
+                    值日表窗口的显示和隐藏只在本设置页控制；窗口本身没有关闭、最小化或最大化按钮。
+                </fa:FAInfoBar.Message>
+            </fa:FAInfoBar>
+
+            <fa:FASettingsExpander Header="窗口"
+                                   IsExpanded="True"
+                                   IconSource="{ci:FluentIconSource {x:Static icons:FluentIcons.WindowAppsRegular}}">
+                <fa:FASettingsExpanderItem Content="启用值日表窗口"
+                                           Description="开启后显示当前值日表窗口。">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Settings.IsEnabled}" />
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
+                <fa:FASettingsExpanderItem Content="布局方向"
+                                           Description="控制任务列表的排列方向。">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <TabStrip Classes="compact toggle"
+                                  Theme="{StaticResource TabStripStyle}"
+                                  SelectedIndex="{Binding Settings.Orientation}">
+                            <TabStripItem>
+                                <ci:IconText Glyph="{x:Static icons:FluentIcons.LayoutRowThreeRegular}"
+                                             Text="竖排" />
+                            </TabStripItem>
+                            <TabStripItem>
+                                <ci:IconText Glyph="{x:Static icons:FluentIcons.LayoutColumnThreeRegular}"
+                                             Text="横排" />
+                            </TabStripItem>
+                        </TabStrip>
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
+                <fa:FASettingsExpanderItem Content="窗口层级"
+                                           Description="置底语义与 ClassIsland 主窗口一致。">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <ComboBox SelectedIndex="{Binding Settings.Layer}">
+                            <ComboBoxItem>
+                                <ci:IconText Glyph="{x:Static icons:FluentIcons.ArrowUpRegular}"
+                                             Text="置顶" />
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                <ci:IconText Glyph="{x:Static icons:FluentIcons.ArrowDownRegular}"
+                                             Text="置底" />
+                            </ComboBoxItem>
+                        </ComboBox>
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
+                <fa:FASettingsExpanderItem Content="点击穿透"
+                                           Description="仅置底时可用。开启后窗口不接收鼠标和触摸，拖动开关会变灰且实际不可拖动。"
+                                           IsVisible="{Binding Settings.Layer, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static enums:DutyWindowLayer.Bottom}}">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Settings.ClickThrough}" />
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
+                <fa:FASettingsExpanderItem Content="允许拖动窗口"
+                                           Description="关闭后窗口固定在当前位置；开启点击穿透时此设置不可调整。">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Settings.AllowDrag}"
+                                      IsEnabled="{Binding !Settings.ClickThrough}" />
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
+                <fa:FASettingsExpanderItem Content="窗口位置"
+                                           Description="将窗口重置到屏幕中央。">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <Button Click="ResetPositionButton_OnClick">
+                            <ci:IconText Glyph="{x:Static icons:FluentIcons.ArrowResetRegular}"
+                                         Text="重置位置" />
+                        </Button>
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+            </fa:FASettingsExpander>
+
+            <fa:FASettingsExpander Header="显示内容"
+                                   IsExpanded="True"
+                                   IconSource="{ci:FluentIconSource {x:Static icons:FluentIcons.TextFontRegular}}">
+                <fa:FASettingsExpanderItem Content="显示任务名称"
+                                           Description="关闭后只显示执行者。">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Settings.ShowTaskName}" />
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
+                <fa:FASettingsExpanderItem Content="显示执行者"
+                                           Description="关闭后只显示任务名称。">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding Settings.ShowWorkers}" />
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
+                <fa:FASettingsExpanderItem Content="执行者连接符"
+                                           Description="多个执行者之间的分隔文本。">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <TextBox MinWidth="96"
+                                 Text="{Binding Settings.ConnectorString}" />
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
+                <fa:FASettingsExpanderItem Content="显示的任务"
+                                           Description="勾选需要在值日表窗口中显示的任务。"
+                                           IconSource="{ci:FluentIconSource {x:Static icons:FluentIcons.TaskListSquareLtrRegular}}">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Click="SelectAllButton_OnClick">
+                                <ci:IconText Glyph="{x:Static icons:FluentIcons.CheckboxCheckedRegular}"
+                                             Text="全选" />
+                            </Button>
+                            <Button Click="SelectNoneButton_OnClick">
+                                <ci:IconText Glyph="{x:Static icons:FluentIcons.CheckboxUncheckedRegular}"
+                                             Text="全不选" />
+                            </Button>
+                        </StackPanel>
+
+                        <ItemsControl x:Name="TaskOptionsList"
+                                      IsVisible="False"
+                                      ItemsSource="{Binding TaskOptions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DutyWindowTaskOption">
+                                    <CheckBox IsChecked="{Binding IsVisible}" Margin="0,2">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding WorkersPreview}"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock x:Name="TaskListEmptyText"
+                                   IsVisible="False"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </fa:FASettingsExpanderItem>
+            </fa:FASettingsExpander>
+        </StackPanel>
+    </ScrollViewer>
+</ci:SettingsPageBase>

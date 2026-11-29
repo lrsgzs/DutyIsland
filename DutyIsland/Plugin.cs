@@ -90,6 +90,7 @@ public class Plugin : PluginBase
         _logger.LogInformation("注册服务...");
         services.AddSingleton<IDutyPlanService, DutyPlanService>();
         services.AddSingleton<DutyTaskBarMenuService>();
+        services.AddSingleton<DutyWindowService>();
         
         _logger.LogInformation("注册视图模型...");
         services.AddTransient<DutyViewModel>();
@@ -102,6 +103,7 @@ public class Plugin : PluginBase
         services.AddSettingsPage<DutyMainSettingsPage>();
         services.AddSettingsPage<DutyProfileSettingsPage>();
         services.AddSettingsPage<DutyRollingSettingsPage>();
+        services.AddSettingsPage<DutyWindowSettingsPage>();
         services.AddSettingsPage<DebugSettingsPage>();
         
         // Others
@@ -126,6 +128,7 @@ public class Plugin : PluginBase
             _logger.LogInformation("启动服务...");
             IAppHost.GetService<IDutyPlanService>();
             IAppHost.GetService<DutyTaskBarMenuService>();
+            IAppHost.GetService<DutyWindowService>();
 
             if (IsPluginInstalled("lrs2187.sai", new Version("0.1.2.4")))
             {
@@ -139,7 +142,8 @@ public class Plugin : PluginBase
         // 应用退出
         AppBase.Current.AppStopping += (_,_) =>
         {
-            _logger.LogInformation("兜底：保存全部配置...");
+            _logger.LogInformation("关闭值日表窗口并保存全部配置...");
+            IAppHost.TryGetService<DutyWindowService>()?.CloseForShutdown();
             GlobalConstants.Config.Save();
         };
     }
