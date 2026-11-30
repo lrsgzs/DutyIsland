@@ -84,6 +84,23 @@
                     </fa:FASettingsExpanderItem.Footer>
                 </fa:FASettingsExpanderItem>
 
+                <fa:FASettingsExpanderItem Content="窗口缩放"
+                                           Description="整体缩放值日表窗口，范围 75%–200%。">
+                    <fa:FASettingsExpanderItem.Footer>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Slider Width="180"
+                                    Minimum="0.75"
+                                    Maximum="2"
+                                    TickFrequency="0.05"
+                                    IsSnapToTickEnabled="True"
+                                    Value="{Binding Settings.WindowScale}" />
+                            <TextBlock Width="48"
+                                       VerticalAlignment="Center"
+                                       Text="{Binding Settings.WindowScale, StringFormat='{}{0:P0}'}" />
+                        </StackPanel>
+                    </fa:FASettingsExpanderItem.Footer>
+                </fa:FASettingsExpanderItem>
+
                 <fa:FASettingsExpanderItem Content="点击穿透"
                                            Description="仅置底时可用。开启后窗口不接收鼠标和触摸，拖动开关会变灰且实际不可拖动。"
                                            IsVisible="{Binding Settings.Layer, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static enums:DutyWindowLayer.Bottom}}">

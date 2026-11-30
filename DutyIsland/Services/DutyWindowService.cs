@@ -50,6 +50,9 @@ public sealed class DutyWindowService : IDisposable
 
     private void NormalizeSettings()
     {
+        Settings.WindowOpacity = Math.Clamp(Settings.WindowOpacity, 0.2, 1.0);
+        Settings.WindowScale = Math.Clamp(Settings.WindowScale, 0.75, 2.0);
+
         if (Settings.Layer != DutyWindowLayer.Bottom && Settings.ClickThrough)
         {
             Settings.ClickThrough = false;
@@ -83,6 +86,14 @@ public sealed class DutyWindowService : IDisposable
 
             case nameof(DutyWindowSettings.ClickThrough):
                 ApplyLayer();
+                break;
+
+            case nameof(DutyWindowSettings.WindowOpacity):
+                _window?.ApplyWindowOpacity(Settings.WindowOpacity);
+                break;
+
+            case nameof(DutyWindowSettings.WindowScale):
+                QueueBoundsRefresh();
                 break;
 
             case nameof(DutyWindowSettings.Orientation):
@@ -139,12 +150,18 @@ public sealed class DutyWindowService : IDisposable
             RestorePosition();
         }
 
-        _viewModel?.Refresh();
-
-        if (!_window.IsVisible)
+        if (_window is not { } window)
         {
-            _window.Topmost = Settings.Layer == DutyWindowLayer.Topmost;
-            _window.Show();
+            return;
+        }
+
+        _viewModel?.Refresh();
+        window.ApplyWindowOpacity(Settings.WindowOpacity);
+
+        if (!window.IsVisible)
+        {
+            window.Topmost = Settings.Layer == DutyWindowLayer.Topmost;
+            window.Show();
         }
 
         ApplyLayer();
@@ -189,6 +206,7 @@ public sealed class DutyWindowService : IDisposable
     {
         ApplyLayer();
         ApplyClickThrough();
+        _window?.ApplyWindowOpacity(Settings.WindowOpacity);
         _window?.LimitSizeToWorkingArea();
 
         if (Settings.WindowX is null || Settings.WindowY is null)

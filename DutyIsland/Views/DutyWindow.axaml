@@ -23,17 +23,22 @@
         CanMaximize="False"
         ShowInTaskbar="False"
         SizeToContent="WidthAndHeight">
-    <Grid>
-        <Border x:Name="WindowBackground"
-                Background="{DynamicResource SolidBackgroundFillColorQuarternaryBrush}"
-                BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                BoxShadow="0 8 24 0 #44000000"
-                Opacity="{Binding Settings.WindowOpacity}" />
+    <LayoutTransformControl>
+        <LayoutTransformControl.LayoutTransform>
+            <ScaleTransform ScaleX="{Binding Settings.WindowScale}"
+                            ScaleY="{Binding Settings.WindowScale}" />
+        </LayoutTransformControl.LayoutTransform>
 
-        <Border Padding="14">
-            <Grid RowDefinitions="Auto,*">
+        <Grid>
+            <Border x:Name="WindowBackground"
+                    Background="{DynamicResource SolidBackgroundFillColorQuarternaryBrush}"
+                    BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    BoxShadow="0 8 24 0 #44000000" />
+
+            <Border Padding="14">
+                <Grid RowDefinitions="Auto,*">
             <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,10">
                 <TextBlock Text="{Binding PlanName}"
                            Theme="{StaticResource SubtitleTextBlockStyle}"
@@ -122,5 +127,6 @@
             </Grid>
         </Grid>
         </Border>
-    </Grid>
+        </Grid>
+    </LayoutTransformControl>
 </Window>

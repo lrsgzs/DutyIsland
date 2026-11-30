@@ -22,6 +22,7 @@ public partial class DutyWindow : Window
     public DutyWindow()
     {
         InitializeComponent();
+        TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
 
         AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -215,6 +216,11 @@ public partial class DutyWindow : Window
         Position = new PixelPoint(
             area.X + Math.Max(0, (area.Width - width) / 2),
             area.Y + Math.Max(0, (area.Height - height) / 2));
+    }
+
+    public void ApplyWindowOpacity(double opacity)
+    {
+        WindowBackground.Opacity = Math.Clamp(opacity, 0.2, 1.0);
     }
 
     private void SavePosition()

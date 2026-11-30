@@ -33,7 +33,12 @@ public partial class DutyWindowSettings : ObservableObject
     /// <summary>
     /// 窗口背景透明度。文字保持不透明，只影响背景卡片。
     /// </summary>
-    [ObservableProperty] private double _windowOpacity = 0.85;
+    [ObservableProperty] private double _windowOpacity = 0.8;
+
+    /// <summary>
+    /// 窗口整体缩放比例。
+    /// </summary>
+    [ObservableProperty] private double _windowScale = 1.0;
 
     /// <summary>
     /// 是否显示任务名称。
