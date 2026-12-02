@@ -32,6 +32,18 @@ public sealed class DutyWindowService : IDisposable
 
     private DutyWindowSettings Settings => GlobalConstants.Config!.Data.DutyWindow;
 
+    public bool IsEnabled => Settings.IsEnabled;
+
+    public void ToggleEnabled()
+    {
+        Settings.IsEnabled = !Settings.IsEnabled;
+    }
+
+    public void SetEnabled(bool enabled)
+    {
+        Settings.IsEnabled = enabled;
+    }
+
     public DutyWindowService(ILogger<DutyWindowService> logger, IDutyPlanService dutyPlanService)
     {
         _logger = logger;
@@ -128,7 +140,7 @@ public sealed class DutyWindowService : IDisposable
 
     public void Show()
     {
-        if (_isShuttingDown)
+        if (_isShuttingDown || !Settings.IsEnabled)
         {
             return;
         }

@@ -111,6 +111,7 @@ public class Plugin : PluginBase
         services.AddNotificationProvider<DutyNotificationProvider>();
         services.AddComponent<DutyComponent, DutyComponentSettingsControl>();
         services.AddAction<NotifyDutyAction, NotifyDutyActionSettingsControl>();
+        services.AddAction<ToggleDutyWindowAction>();
 
         if (GlobalConstants.Config.Data.EnableExperimentFeature)
         {
